@@ -7,6 +7,7 @@ import { signInSchema, SignInSchema } from "../../schemas/auth/sign-in.schema";
 import TextInput from "../../../components/form/text-input";
 import { Button } from "../../../components/button";
 import { useRouter } from "expo-router"
+import { Box } from "../../../components/ui/box";
 
 const defaultValues: SignInSchema = {
     email: '',
@@ -25,22 +26,26 @@ export default function SignIn() {
     };
 
     return (
-        <Center className="flex-1 bg-background-100 p-4 gap-4">
-            <VStack className="gap-4 w-full">
-                <FormProvider {...methods}>
-                    <TextInput name="email" label="Email" placeholder="Enter your email" />
-                    <TextInput name="password" label="Password" placeholder="Enter your password" secureTextEntry />   
-                    <Button text="Sign In"
-                        onPress={methods.handleSubmit(onSubmit)}
-                        variant="primary"
-                    />
-                    <Button 
-                        text="Sign Up"
-                        variant="outline"
-                        onPress={() => router.push("/auth/sign-up")}
-                    />
-                </FormProvider>
-            </VStack>
-        </Center>
+        <Box className="h-full p-4 gap-4 w-full">
+            <FormProvider {...methods}>
+                <VStack className="justify-between h-full pb-16">
+                    <VStack className="gap-4 flex-1 justify-center">  
+                        <TextInput name="email" label="Email" placeholder="Enter your email" />
+                        <TextInput name="password" label="Password" placeholder="Enter your password" secureTextEntry />   
+                    </VStack>
+                    <VStack className="gap-4">
+                        <Button text="Sign In"
+                            onPress={methods.handleSubmit(onSubmit)}
+                            variant="primary"
+                        />
+                        <Button 
+                            text="Sign Up"
+                            variant="outline"
+                            onPress={() => router.push("/auth/sign-up")}
+                        />
+                    </VStack>
+                </VStack>
+            </FormProvider>
+            </Box>
     )
 }
