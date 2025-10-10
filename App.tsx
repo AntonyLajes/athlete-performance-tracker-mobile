@@ -7,7 +7,7 @@ import '@/global.css';
 export default function App() {
   return (
     
-    <GluestackUIProvider mode="dark">
+    <GluestackUIProvider mode="system">
       <View style={styles.container}>
       <Text>Hello World!</Text>
       <StatusBar style="auto" />
