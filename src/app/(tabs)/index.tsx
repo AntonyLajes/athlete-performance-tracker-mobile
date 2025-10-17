@@ -1,13 +1,24 @@
-import { Center } from "@/components/ui/center";
-import { Text } from "@/components/ui/text";
-import { VStack } from "../../../components/ui/vstack";
+import { VStack } from '@/components/ui/vstack';
+import { ScrollView } from 'react-native';
+import { Box } from '@/components/ui/box';
+import WelcomeLeading from '@/components/welcome-leading';
+import { PerformanceDashboard } from '../../components/dashboard/PerformanceCard';
+import { RecentWorkoutsDashboard } from '../../components/dashboard/RecentWorkouts';
 
 export default function Index() {
   return (
-    <Center className="flex-1 border-2 border-red-500">
-      <VStack>
-        <Text>Home</Text>
-      </VStack>
-    </Center>
+    <VStack className="flex-1">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Box className="flex-1 p-4 gap-4">
+          <WelcomeLeading />
+          <PerformanceDashboard />
+          <RecentWorkoutsDashboard />
+        </Box>
+      </ScrollView>
+    </VStack>
   );
 }

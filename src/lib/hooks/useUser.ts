@@ -4,7 +4,6 @@ import { User } from '@/src/contracts/entities/user.entity';
 import { RegisterUserRequest } from '@/src/contracts/dto/user/register-user.dto';
 import { RegisterUserResponse } from '@/src/contracts/dto/user/register-user.dto';
 import { ApiError } from '@/src/contracts/entities/api-error.entity';
-import { LoginUserRequest, LoginUserResponse } from '../../contracts/dto/user/login-user.dto';
 
 // Hook for user registration
 export const useRegisterUser = () => {
@@ -12,7 +11,7 @@ export const useRegisterUser = () => {
 
   return useMutation<RegisterUserResponse, ApiError, RegisterUserRequest>({
     mutationFn: userService.register,
-    onSuccess: (data) => {
+    onSuccess: () => {
       // Invalidate related queries after successful registration
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
