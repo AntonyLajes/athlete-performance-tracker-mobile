@@ -4,6 +4,7 @@ import { Box } from '@/components/ui/box';
 import { PerformanceDashboard } from '../../components/dashboard/PerformanceCard';
 import { RecentWorkoutsDashboard } from '../../components/dashboard/RecentWorkouts';
 import { ActiveGoalsDashboard } from '../../components/dashboard/ActiveGoals';
+import { WorkoutTrendsDashboard } from '../../components/dashboard/WorkoutTrends';
 
 export default function Dashboard() {
   return (
@@ -17,6 +18,7 @@ export default function Dashboard() {
           <PerformanceDashboard />
           <RecentWorkoutsDashboard />
           <ActiveGoalsDashboard />
+          <WorkoutTrendsDashboard />
         </Box>
       </ScrollView>
     </VStack>

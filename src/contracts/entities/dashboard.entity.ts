@@ -26,10 +26,16 @@ export interface ActiveGoal {
   created_at: string;
 }
 
+export interface WorkoutTrend {
+  date: string;
+  count: number;
+  total_duration: number;
+}
+
 export interface DashboardResponse {
   performance_metrics: PerformanceMetrics;
   recent_workouts: Workout[];
   active_goals: ActiveGoal[];
   recent_insights: any[];
-  workout_trends: any[];
+  workout_trends: WorkoutTrend[];
 }

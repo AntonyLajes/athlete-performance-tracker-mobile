@@ -5,6 +5,7 @@ import WelcomeLeading from '@/components/welcome-leading';
 import { PerformanceDashboard } from '../../components/dashboard/PerformanceCard';
 import { RecentWorkoutsDashboard } from '../../components/dashboard/RecentWorkouts';
 import { ActiveGoalsDashboard } from '../../components/dashboard/ActiveGoals';
+import { WorkoutTrendsDashboard } from '../../components/dashboard/WorkoutTrends';
 
 export default function Index() {
   return (
@@ -17,8 +18,8 @@ export default function Index() {
         <Box className="flex-1 p-4 gap-4">
           <WelcomeLeading />
           <PerformanceDashboard />
+          <WorkoutTrendsDashboard />
           <RecentWorkoutsDashboard />
-          <ActiveGoalsDashboard />
         </Box>
       </ScrollView>
     </VStack>
