@@ -6,7 +6,8 @@ import TextInput from '../../../components/form/text-input';
 import { Button } from '../../../components/button';
 import { useRouter } from 'expo-router';
 import { Box } from '../../../components/ui/box';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { useAuth, useLogin } from '../../lib/hooks/useAuth';
 
 const defaultValues: SignInSchema = {
   email: '',
@@ -14,14 +15,23 @@ const defaultValues: SignInSchema = {
 };
 
 export default function SignIn() {
+  const { mutate: loginUser, isPending } = useLogin();
+
   const router = useRouter();
   const methods = useForm<SignInSchema>({
     resolver: zodResolver(signInSchema),
     defaultValues,
   });
 
-  const onSubmit = (data: SignInSchema) => {
-    console.log(data);
+  const onSubmit = async (data: SignInSchema) => {
+    loginUser(data, {
+      onSuccess: () => {
+        Alert.alert('Login successful', 'You are now logged in');
+      },
+      onError: (error) => {
+        Alert.alert(`Error`, error.detail);
+      },
+    });
   };
 
   return (
@@ -47,11 +57,17 @@ export default function SignIn() {
                 />
               </VStack>
               <VStack className="gap-4">
-                <Button text="Sign In" onPress={methods.handleSubmit(onSubmit)} variant="primary" />
+                <Button
+                  text="Sign In"
+                  onPress={methods.handleSubmit(onSubmit)}
+                  variant="primary"
+                  isLoading={isPending}
+                />
                 <Button
                   text="Sign Up"
                   variant="outline"
                   onPress={() => router.push('/auth/sign-up')}
+                  isDisabled={isPending}
                 />
               </VStack>
             </VStack>

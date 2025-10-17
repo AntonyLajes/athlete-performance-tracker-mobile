@@ -4,12 +4,18 @@ import {
   RegisterUserRequest,
   RegisterUserResponse,
 } from '@/src/contracts/dto/user/register-user.dto';
+import { LoginUserRequest, LoginUserResponse } from '@/src/contracts/dto/user/login-user.dto';
 
 // Service for user requests
 export const userService = {
   // Register user
   register: async (data: RegisterUserRequest): Promise<RegisterUserResponse> => {
     return api.post<RegisterUserResponse>('/auth/register', data);
+  },
+
+  // Login user
+  login: async (data: LoginUserRequest): Promise<LoginUserResponse> => {
+    return api.post<LoginUserResponse>('/auth/login', data);
   },
 
   // Get user by id

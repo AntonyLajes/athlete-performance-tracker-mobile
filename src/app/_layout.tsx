@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import SplashScreen from './splash-screen';
 import '@/global.css';
 import { QueryProvider } from '../lib/providers/QueryProvider';
+import { useAuth } from '../lib/hooks/useAuth';
 
 export default function RootLayout() {
   return (
@@ -19,12 +20,13 @@ export default function RootLayout() {
 }
 
 function Layout() {
+  const { isLogged } = useAuth();
   return (
     <Stack>
-      <Stack.Protected guard={false}>
+      <Stack.Protected guard={isLogged}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={true}>
+      <Stack.Protected guard={!isLogged}>
         <Stack.Screen name="auth" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>

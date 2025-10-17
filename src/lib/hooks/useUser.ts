@@ -4,6 +4,7 @@ import { User } from '@/src/contracts/entities/user.entity';
 import { RegisterUserRequest } from '@/src/contracts/dto/user/register-user.dto';
 import { RegisterUserResponse } from '@/src/contracts/dto/user/register-user.dto';
 import { ApiError } from '@/src/contracts/entities/api-error.entity';
+import { LoginUserRequest, LoginUserResponse } from '../../contracts/dto/user/login-user.dto';
 
 // Hook for user registration
 export const useRegisterUser = () => {
