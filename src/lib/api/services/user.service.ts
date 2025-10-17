@@ -25,7 +25,7 @@ export const userService = {
 
   // Get current user
   getCurrentUser: async (): Promise<User> => {
-    return api.get<User>('/user/me');
+    return api.get<User>('/users/me');
   },
 
   // Update user

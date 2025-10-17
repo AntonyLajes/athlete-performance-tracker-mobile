@@ -43,7 +43,6 @@ const useAuthStore = create<AuthState>()(
 
       checkAuth: async () => {
         const { token } = get();
-
         if (token) {
           apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
@@ -51,8 +50,11 @@ const useAuthStore = create<AuthState>()(
             await userService.getCurrentUser();
             set({ isLogged: true });
           } catch (error) {
+            console.log('Token is invalid, clearing...');
             get().clearToken();
           }
+        } else {
+          console.log('No token found');
         }
 
         set({ isLoading: false });
@@ -87,6 +89,9 @@ export const useLogin = () => {
       setToken(data.access_token);
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
     },
+    onError: (error) => {
+      console.log('Login failed:', error);
+    },
   });
 };
 
@@ -112,8 +117,9 @@ export const useAuth = () => {
   const { isLogged, isLoading, checkAuth } = useAuthStore();
 
   useEffect(() => {
+    // Always check on initialization
     checkAuth();
-  }, [checkAuth]);
+  }, []);
 
   return {
     isLogged,

@@ -5,6 +5,8 @@ import SplashScreen from './splash-screen';
 import '@/global.css';
 import { QueryProvider } from '../lib/providers/QueryProvider';
 import { useAuth } from '../lib/hooks/useAuth';
+import { Center } from '@/components/ui/center';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function RootLayout() {
   return (
@@ -20,7 +22,17 @@ export default function RootLayout() {
 }
 
 function Layout() {
-  const { isLogged } = useAuth();
+  const { isLogged, isLoading } = useAuth();
+
+  // Wait for authentication state to load
+  if (isLoading) {
+    return (
+      <Center>
+        <Spinner />
+      </Center>
+    ); // or a loading spinner
+  }
+
   return (
     <Stack>
       <Stack.Protected guard={isLogged}>
