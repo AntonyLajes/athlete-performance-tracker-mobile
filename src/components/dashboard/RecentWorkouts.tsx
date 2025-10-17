@@ -41,7 +41,7 @@ const WorkoutCard: React.FC<WorkoutCardProps> = ({ workout }) => {
   };
 
   return (
-    <Box className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 w-80 flex-shrink-0 mr-4">
+    <Box className="bg-white py-0.5 rounded-xl p-5 shadow-sm border border-gray-100 w-80 flex-shrink-0 mr-4">
       <Box className="flex-row items-center justify-between mb-4">
         <Box className="flex-row items-center">
           <Text className="text-2xl mr-3">{getSportIcon(workout.sport)}</Text>

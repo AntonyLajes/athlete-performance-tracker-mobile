@@ -6,17 +6,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { userService } from '../api/services/user.service';
 import { LoginUserRequest, LoginUserResponse } from '@/src/contracts/dto/user/login-user.dto';
 import { ApiError } from '@/src/contracts/entities/api-error.entity';
+import { User } from '@/src/contracts/entities/user.entity';
 import { apiClient } from '../api/client';
 
 interface AuthState {
   isLogged: boolean;
   isLoading: boolean;
   token: string | null;
+  user: User | null;
 
   // Actions
   setToken: (token: string) => void;
   clearToken: () => void;
   setLoading: (loading: boolean) => void;
+  setUser: (user: User) => void;
+  clearUser: () => void;
   checkAuth: () => Promise<void>;
 }
 
@@ -26,6 +30,7 @@ const useAuthStore = create<AuthState>()(
       isLogged: false,
       isLoading: true,
       token: null,
+      user: null,
 
       setToken: (token: string) => {
         set({ token, isLogged: true });
@@ -33,7 +38,8 @@ const useAuthStore = create<AuthState>()(
       },
 
       clearToken: () => {
-        set({ token: null, isLogged: false });
+        console.log('🧹 Clearing token and setting isLogged to false');
+        set({ token: null, isLogged: false, user: null });
         delete apiClient.defaults.headers.common['Authorization'];
       },
 
@@ -41,22 +47,48 @@ const useAuthStore = create<AuthState>()(
         set({ isLoading });
       },
 
+      setUser: (user: User) => {
+        set({ user });
+      },
+
+      clearUser: () => {
+        console.log('🧹 Clearing user data');
+        set({ user: null });
+      },
+
       checkAuth: async () => {
+        console.log('🔍 Checking authentication...');
         const { token } = get();
+
         if (token) {
+          console.log('🔑 Token found, setting header...');
           apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
+          // Wait a bit to ensure header is set
+          await new Promise((resolve) => setTimeout(resolve, 100));
+
           try {
-            await userService.getCurrentUser();
-            set({ isLogged: true });
-          } catch (error) {
-            console.log('Token is invalid, clearing...');
-            get().clearToken();
+            console.log('👤 Fetching user data...');
+            const user = await userService.getCurrentUser();
+            console.log('✅ User data fetched successfully:', user.name);
+            set({ isLogged: true, user });
+          } catch (error: any) {
+            console.log('❌ Error occurred:', error);
+
+            // Only clear token if it's actually a 401 (token invalid)
+            if (error?.status_code === 401) {
+              console.log('🚫 401 Unauthorized - Token is invalid, clearing');
+              get().clearToken();
+              get().clearUser();
+            } else {
+              console.log('⚠️ Other error occurred, keeping token');
+            }
           }
         } else {
-          console.log('No token found');
+          console.log('🚫 No token found');
         }
 
+        console.log('🏁 Auth check completed');
         set({ isLoading: false });
       },
     }),
@@ -81,16 +113,27 @@ const useAuthStore = create<AuthState>()(
 // Hook for login
 export const useLogin = () => {
   const queryClient = useQueryClient();
-  const { setToken } = useAuthStore();
+  const { setToken, setUser } = useAuthStore();
 
   return useMutation<LoginUserResponse, ApiError, LoginUserRequest>({
     mutationFn: userService.login,
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
+      console.log('🔑 Login successful, setting token...');
       setToken(data.access_token);
+
+      try {
+        console.log('👤 Fetching user data after login...');
+        const user = await userService.getCurrentUser();
+        console.log('✅ User data fetched:', user.name);
+        setUser(user);
+      } catch (error) {
+        console.log('❌ Failed to fetch user data:', error);
+      }
+
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
     },
     onError: (error) => {
-      console.log('Login failed:', error);
+      console.log('❌ Login failed:', error);
     },
   });
 };
@@ -98,7 +141,7 @@ export const useLogin = () => {
 // Hook for logout
 export const useLogout = () => {
   const queryClient = useQueryClient();
-  const { clearToken } = useAuthStore();
+  const { clearToken, clearUser } = useAuthStore();
 
   return useMutation<void, ApiError, void>({
     mutationFn: async () => {
@@ -106,7 +149,9 @@ export const useLogout = () => {
       // await userService.logout();
     },
     onSuccess: () => {
+      console.log('🚪 Logging out...');
       clearToken();
+      clearUser();
       queryClient.clear();
     },
   });
@@ -114,15 +159,21 @@ export const useLogout = () => {
 
 // Hook for authentication state
 export const useAuth = () => {
-  const { isLogged, isLoading, checkAuth } = useAuthStore();
+  const { isLogged, isLoading, user, checkAuth } = useAuthStore();
 
   useEffect(() => {
     // Always check on initialization
     checkAuth();
   }, []);
 
+  // Log state changes for debugging
+  useEffect(() => {
+    console.log('🔄 Auth state changed:', { isLogged, isLoading, user: user?.name || 'null' });
+  }, [isLogged, isLoading, user]);
+
   return {
     isLogged,
     isLoading,
+    user,
   };
 };

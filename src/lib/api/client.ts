@@ -5,7 +5,7 @@ import { ApiError } from '@/src/contracts/entities/api-error.entity';
 // Cliente Axios configurado
 const apiClient: AxiosInstance = axios.create({
   baseURL: Constants.expoConfig?.extra?.apiUrl || process.env.EXPO_PUBLIC_API_URL,
-  timeout: 10000,
+  timeout: 15000, // Increased timeout for better reliability
   headers: {
     'Content-Type': 'application/json',
   },
@@ -30,7 +30,13 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error) => {
-    console.error('API Error:', error.response?.data || error.message);
+    // Log 401 errors but don't clear token automatically
+    if (error.response?.status === 401) {
+      console.log('🚫 401 Unauthorized - Token may be invalid');
+    } else {
+      // Only log non-401 errors
+      console.error('API Error:', error.response?.data || error.message);
+    }
 
     // Return typed API error
     const apiError: ApiError = {
