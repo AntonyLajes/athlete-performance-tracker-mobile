@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
-import { ScrollView, Dimensions } from 'react-native';
+import { Dimensions } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import { useDashboard } from '@/src/lib/hooks/usePerformance';
 
