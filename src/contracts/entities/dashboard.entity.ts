@@ -16,10 +16,20 @@ export interface Workout {
   metrics: any[];
 }
 
+export interface ActiveGoal {
+  id: string;
+  title: string;
+  target_value: string;
+  target_date: string;
+  user_id: string;
+  status: string;
+  created_at: string;
+}
+
 export interface DashboardResponse {
   performance_metrics: PerformanceMetrics;
   recent_workouts: Workout[];
-  active_goals: any[];
+  active_goals: ActiveGoal[];
   recent_insights: any[];
   workout_trends: any[];
 }

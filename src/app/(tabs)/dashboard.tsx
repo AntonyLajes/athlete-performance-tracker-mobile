@@ -1,5 +1,9 @@
 import { VStack } from '@/components/ui/vstack';
 import { ScrollView } from 'react-native';
+import { Box } from '@/components/ui/box';
+import { PerformanceDashboard } from '../../components/dashboard/PerformanceCard';
+import { RecentWorkoutsDashboard } from '../../components/dashboard/RecentWorkouts';
+import { ActiveGoalsDashboard } from '../../components/dashboard/ActiveGoals';
 
 export default function Dashboard() {
   return (
@@ -8,7 +12,13 @@ export default function Dashboard() {
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
-      ></ScrollView>
+      >
+        <Box className="flex-1 p-4 gap-4">
+          <PerformanceDashboard />
+          <RecentWorkoutsDashboard />
+          <ActiveGoalsDashboard />
+        </Box>
+      </ScrollView>
     </VStack>
   );
 }
