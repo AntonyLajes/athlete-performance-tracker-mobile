@@ -3,12 +3,13 @@ import { userService } from '../api/services/user.service';
 import { User } from '@/src/contracts/entities/user.entity';
 import { RegisterUserRequest } from '@/src/contracts/dto/user/register-user.dto';
 import { RegisterUserResponse } from '@/src/contracts/dto/user/register-user.dto';
+import { ApiError } from '@/src/contracts/entities/api-error.entity';
 
 // Hook for user registration
 export const useRegisterUser = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<RegisterUserResponse, Error, RegisterUserRequest>({
+  return useMutation<RegisterUserResponse, ApiError, RegisterUserRequest>({
     mutationFn: userService.register,
     onSuccess: (data) => {
       // Invalidate related queries after successful registration
@@ -20,7 +21,7 @@ export const useRegisterUser = () => {
 
 // Hook for getting user by id
 export const useUser = (id: string) => {
-  return useQuery<User, Error>({
+  return useQuery<User, ApiError>({
     queryKey: ['user', id],
     queryFn: () => userService.getUserById(id),
     enabled: !!id, // Only execute if id is defined
@@ -29,7 +30,7 @@ export const useUser = (id: string) => {
 
 // Hook for getting current user
 export const useCurrentUser = () => {
-  return useQuery<User, Error>({
+  return useQuery<User, ApiError>({
     queryKey: ['currentUser'],
     queryFn: userService.getCurrentUser,
   });
@@ -39,7 +40,7 @@ export const useCurrentUser = () => {
 export const useUpdateUser = (id: string) => {
   const queryClient = useQueryClient();
 
-  return useMutation<User, Error, Partial<RegisterUserRequest>>({
+  return useMutation<User, ApiError, Partial<RegisterUserRequest>>({
     mutationFn: (data) => userService.updateUser(id, data),
     onSuccess: (data) => {
       // Update specific user cache
@@ -53,7 +54,7 @@ export const useUpdateUser = (id: string) => {
 export const useDeleteUser = (id: string) => {
   const queryClient = useQueryClient();
 
-  return useMutation<void, Error, void>({
+  return useMutation<void, ApiError, void>({
     mutationFn: () => userService.deleteUser(id),
     onSuccess: () => {
       // Remove user from cache

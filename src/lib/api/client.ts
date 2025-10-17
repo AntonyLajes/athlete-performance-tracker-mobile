@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import Constants from 'expo-constants';
+import { ApiError } from '@/src/contracts/entities/api-error.entity';
 
 // Cliente Axios configurado
 const apiClient: AxiosInstance = axios.create({
@@ -30,7 +31,14 @@ apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error) => {
     console.error('API Error:', error.response?.data || error.message);
-    return Promise.reject(error);
+
+    // Return typed API error
+    const apiError: ApiError = {
+      status_code: error.response?.status || 500,
+      detail: error.response?.data?.detail || error.message || 'Unknown error',
+    };
+
+    return Promise.reject(apiError);
   }
 );
 

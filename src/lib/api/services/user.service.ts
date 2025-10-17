@@ -9,7 +9,7 @@ import {
 export const userService = {
   // Register user
   register: async (data: RegisterUserRequest): Promise<RegisterUserResponse> => {
-    return api.post<RegisterUserResponse>('/user/register', data);
+    return api.post<RegisterUserResponse>('/auth/register', data);
   },
 
   // Get user by id

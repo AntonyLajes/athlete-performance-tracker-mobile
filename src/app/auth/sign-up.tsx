@@ -7,7 +7,9 @@ import { Button } from '../../../components/button';
 import { Box } from '../../../components/ui/box';
 import { ExperienceLevel } from '../../contracts/enums/experience-level.enum';
 import Select from '../../../components/form/select';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { useRegisterUser } from '../../lib/hooks/useUser';
+import { useRouter } from 'expo-router';
 
 const experienceLevelOptions = {
   [ExperienceLevel.BEGINNER]: 'Beginner',
@@ -30,13 +32,23 @@ const defaultValues: Partial<SignUpSchema> = {
 };
 
 export default function SignUp() {
+  const { mutate: registerUser, isPending } = useRegisterUser();
+  const router = useRouter();
   const methods = useForm<SignUpSchema>({
     resolver: zodResolver(signUpSchema),
     defaultValues,
   });
 
   const onSubmit = (data: SignUpSchema) => {
-    console.log(data);
+    registerUser(data, {
+      onSuccess: () => {
+        Alert.alert('User registered successfully', 'Please sign in to continue');
+        router.push('/auth/sign-in');
+      },
+      onError: (error) => {
+        Alert.alert(`Error`, error.detail);
+      },
+    });
   };
 
   return (
@@ -74,7 +86,12 @@ export default function SignUp() {
                   options={experienceLevelOptionsArray}
                 />
               </VStack>
-              <Button text="Sign Up" onPress={methods.handleSubmit(onSubmit)} variant="primary" />
+              <Button
+                text="Sign Up"
+                onPress={methods.handleSubmit(onSubmit)}
+                variant="primary"
+                isLoading={isPending}
+              />
             </VStack>
           </FormProvider>
         </Box>
