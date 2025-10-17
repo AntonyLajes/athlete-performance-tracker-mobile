@@ -1,11 +1,6 @@
 import React from 'react';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
-import { Dimensions } from 'react-native';
-import { LineChart } from 'react-native-chart-kit';
+import { ScrollView, View, Text } from 'react-native';
 import { useDashboard } from '@/src/lib/hooks/usePerformance';
-
-const screenWidth = Dimensions.get('window').width;
 
 export const WorkoutTrendsDashboard: React.FC = () => {
   const { data, isLoading, error } = useDashboard();
@@ -13,105 +8,187 @@ export const WorkoutTrendsDashboard: React.FC = () => {
 
   if (isLoading) {
     return (
-      <Box className="py-4">
-        <Text className="text-lg font-semibold mb-4 text-gray-800">Workout Trends</Text>
-        <Box className="flex-row items-center justify-center py-8">
-          <Text className="text-gray-500">Loading trends...</Text>
-        </Box>
-      </Box>
+      <View style={{ paddingVertical: 16 }}>
+        <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 16, color: '#1f2937' }}>
+          Workout Trends
+        </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingVertical: 32,
+          }}
+        >
+          <Text style={{ color: '#6b7280' }}>Loading trends...</Text>
+        </View>
+      </View>
     );
   }
 
   if (error) {
     return (
-      <Box className="py-4">
-        <Text className="text-lg font-semibold mb-4 text-gray-800">Workout Trends</Text>
-        <Box className="bg-red-50 rounded-lg p-4">
-          <Text className="text-red-600">Error loading trends: {error.detail}</Text>
-        </Box>
-      </Box>
+      <View style={{ paddingVertical: 16 }}>
+        <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 16, color: '#1f2937' }}>
+          Workout Trends
+        </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingVertical: 32,
+          }}
+        >
+          <Text style={{ color: '#ef4444' }}>Error loading trends</Text>
+        </View>
+      </View>
     );
   }
 
   if (!trends || trends.length === 0) {
     return (
-      <Box className="py-4">
-        <Text className="text-lg font-semibold mb-4 text-gray-800">Workout Trends</Text>
-        <Box className="bg-gray-50 rounded-lg p-6 items-center">
-          <Text className="text-4xl mb-2">📈</Text>
-          <Text className="text-gray-600 text-center">
-            No workout trends found.{'\n'}
-            Start working out to see your progress!
-          </Text>
-        </Box>
-      </Box>
+      <View style={{ paddingVertical: 16 }}>
+        <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 16, color: '#1f2937' }}>
+          Workout Trends
+        </Text>
+        <View
+          style={{
+            backgroundColor: 'white',
+            borderRadius: 12,
+            padding: 24,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.05,
+            shadowRadius: 2,
+            elevation: 1,
+            borderWidth: 1,
+            borderColor: '#f3f4f6',
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingVertical: 32,
+            }}
+          >
+            <Text style={{ color: '#6b7280', textAlign: 'center' }}>
+              No workout data available{'\n'}
+              Start working out to see your trends!
+            </Text>
+          </View>
+        </View>
+      </View>
     );
   }
 
-  // Prepare data for the chart - only show workout count for cleaner look
-  const chartData = {
-    labels: trends.map((trend) => {
-      const date = new Date(trend.date);
-      return date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
-    }),
-    datasets: [
-      {
-        data: trends.map((trend) => trend.count),
-        color: (opacity = 1) => `rgba(59, 130, 246, ${opacity})`,
-        strokeWidth: 3,
-      },
-    ],
-  };
-
-  const chartConfig = {
-    backgroundColor: '#ffffff',
-    backgroundGradientFrom: '#f8fafc',
-    backgroundGradientTo: '#ffffff',
-    decimalPlaces: 0,
-    color: (opacity = 1) => `rgba(107, 114, 128, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(75, 85, 99, ${opacity})`,
-    style: {
-      borderRadius: 16,
-    },
-    propsForDots: {
-      r: '6',
-      strokeWidth: '2',
-      stroke: '#3B82F6',
-    },
-    propsForBackgroundLines: {
-      strokeDasharray: '5,5',
-      stroke: '#e5e7eb',
-    },
-  };
+  // Find max value for scaling
+  const maxCount = Math.max(...trends.map((trend) => trend.count));
 
   return (
-    <Box className="py-4">
-      <Text className="text-lg font-semibold mb-4 text-gray-800">Workout Trends</Text>
+    <View style={{ paddingVertical: 16 }}>
+      <Text style={{ fontSize: 18, fontWeight: '600', marginBottom: 16, color: '#1f2937' }}>
+        Workout Trends
+      </Text>
+      <View
+        style={{
+          backgroundColor: 'white',
+          borderRadius: 12,
+          padding: 16,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.05,
+          shadowRadius: 2,
+          elevation: 1,
+          borderWidth: 1,
+          borderColor: '#f3f4f6',
+        }}
+      >
+        {/* Always show bar chart */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'flex-end',
+              minWidth: Math.max(trends.length * 60, 300),
+              paddingHorizontal: 8,
+            }}
+          >
+            {trends.map((trend, index) => {
+              const date = new Date(trend.date);
+              const height = maxCount > 0 ? (trend.count / maxCount) * 60 : 4;
 
-      <Box className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-        <LineChart
-          data={chartData}
-          width={screenWidth - 80}
-          height={220}
-          chartConfig={chartConfig}
-          bezier
-          withDots={true}
-          withShadow={false}
-          withVerticalLabels={true}
-          withHorizontalLabels={true}
+              return (
+                <View key={index} style={{ alignItems: 'center', width: 50, marginHorizontal: 4 }}>
+                  <View
+                    style={{
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      height: 80,
+                    }}
+                  >
+                    {/* Single bar for workout count */}
+                    <View
+                      style={{
+                        backgroundColor: '#3b82f6',
+                        borderTopLeftRadius: 4,
+                        borderTopRightRadius: 4,
+                        width: 24,
+                        height: Math.max(height, 4),
+                        minHeight: 4,
+                      }}
+                    />
+                  </View>
+
+                  {/* Date */}
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: '#4b5563',
+                      marginTop: 8,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {`${date.getDate()}/${date.getMonth() + 1}`}
+                  </Text>
+
+                  {/* Workout count */}
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: '#6b7280',
+                      textAlign: 'center',
+                      marginTop: 4,
+                    }}
+                  >
+                    {trend.count}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+
+        {/* Summary */}
+        <View
           style={{
-            marginVertical: 8,
-            borderRadius: 16,
+            flexDirection: 'row',
+            justifyContent: 'center',
+            marginTop: 16,
+            paddingTop: 16,
+            borderTopWidth: 1,
+            borderTopColor: '#f3f4f6',
           }}
-        />
-
-        <Box className="flex-row justify-center mt-4">
-          <Box className="flex-row items-center">
-            <Box className="w-3 h-3 bg-blue-500 rounded-full mr-2" />
-            <Text className="text-sm text-gray-600">Workouts per day</Text>
-          </Box>
-        </Box>
-      </Box>
-    </Box>
+        >
+          <Text style={{ fontSize: 14, color: '#4b5563', textAlign: 'center' }}>
+            {trends.length} day{trends.length !== 1 ? 's' : ''} tracked •{' '}
+            {trends.reduce((sum, trend) => sum + trend.count, 0)} total workouts
+          </Text>
+        </View>
+      </View>
+    </View>
   );
 };
