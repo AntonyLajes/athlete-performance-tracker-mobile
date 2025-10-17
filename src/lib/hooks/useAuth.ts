@@ -1,22 +1,90 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { userService } from '../api/services/user.service';
 import { LoginUserRequest, LoginUserResponse } from '@/src/contracts/dto/user/login-user.dto';
 import { ApiError } from '@/src/contracts/entities/api-error.entity';
 import { apiClient } from '../api/client';
 
-const TOKEN_KEY = 'auth_token';
+interface AuthState {
+  isLogged: boolean;
+  isLoading: boolean;
+  token: string | null;
+
+  // Actions
+  setToken: (token: string) => void;
+  clearToken: () => void;
+  setLoading: (loading: boolean) => void;
+  checkAuth: () => Promise<void>;
+}
+
+const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      isLogged: false,
+      isLoading: true,
+      token: null,
+
+      setToken: (token: string) => {
+        set({ token, isLogged: true });
+        apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      },
+
+      clearToken: () => {
+        set({ token: null, isLogged: false });
+        delete apiClient.defaults.headers.common['Authorization'];
+      },
+
+      setLoading: (isLoading: boolean) => {
+        set({ isLoading });
+      },
+
+      checkAuth: async () => {
+        const { token } = get();
+
+        if (token) {
+          apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+
+          try {
+            await userService.getCurrentUser();
+            set({ isLogged: true });
+          } catch (error) {
+            get().clearToken();
+          }
+        }
+
+        set({ isLoading: false });
+      },
+    }),
+    {
+      name: 'auth-storage',
+      storage: {
+        getItem: async (name: string) => {
+          const value = await AsyncStorage.getItem(name);
+          return value ? JSON.parse(value) : null;
+        },
+        setItem: async (name: string, value: any) => {
+          await AsyncStorage.setItem(name, JSON.stringify(value));
+        },
+        removeItem: async (name: string) => {
+          await AsyncStorage.removeItem(name);
+        },
+      },
+    }
+  )
+);
 
 // Hook for login
 export const useLogin = () => {
   const queryClient = useQueryClient();
+  const { setToken } = useAuthStore();
 
   return useMutation<LoginUserResponse, ApiError, LoginUserRequest>({
     mutationFn: userService.login,
-    onSuccess: async (data) => {
-      await AsyncStorage.setItem(TOKEN_KEY, data.access_token);
-      apiClient.defaults.headers.common['Authorization'] = `Bearer ${data.access_token}`;
+    onSuccess: (data) => {
+      setToken(data.access_token);
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
     },
   });
@@ -25,15 +93,15 @@ export const useLogin = () => {
 // Hook for logout
 export const useLogout = () => {
   const queryClient = useQueryClient();
+  const { clearToken } = useAuthStore();
 
   return useMutation<void, ApiError, void>({
     mutationFn: async () => {
       // Here you can call a logout endpoint if necessary
       // await userService.logout();
     },
-    onSuccess: async () => {
-      await AsyncStorage.removeItem(TOKEN_KEY);
-      delete apiClient.defaults.headers.common['Authorization'];
+    onSuccess: () => {
+      clearToken();
       queryClient.clear();
     },
   });
@@ -41,32 +109,11 @@ export const useLogout = () => {
 
 // Hook for authentication state
 export const useAuth = () => {
-  const [isLogged, setIsLogged] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const { isLogged, isLoading, checkAuth } = useAuthStore();
 
   useEffect(() => {
-    checkAuthStatus();
-  }, []);
-
-  const checkAuthStatus = async () => {
-    try {
-      const token = await AsyncStorage.getItem(TOKEN_KEY);
-      if (token) {
-        apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        try {
-          await userService.getCurrentUser();
-          setIsLogged(true);
-        } catch (error) {
-          await AsyncStorage.removeItem(TOKEN_KEY);
-          delete apiClient.defaults.headers.common['Authorization'];
-        }
-      }
-    } catch (error) {
-      console.error('Error verifying authentication:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    checkAuth();
+  }, [checkAuth]);
 
   return {
     isLogged,
