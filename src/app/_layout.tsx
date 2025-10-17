@@ -1,16 +1,19 @@
-import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider"
-import { Stack } from "expo-router"
-import { SafeAreaProvider } from 'react-native-safe-area-context'
-import SplashScreen from "./splash-screen";
-import '@/global.css'
+import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { Stack } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import SplashScreen from './splash-screen';
+import '@/global.css';
+import { QueryProvider } from '../lib/providers/QueryProvider';
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <GluestackUIProvider mode="light">
-        <SplashScreen/>
-        <Layout />
-      </GluestackUIProvider>
+      <QueryProvider>
+        <GluestackUIProvider mode="light">
+          <SplashScreen />
+          <Layout />
+        </GluestackUIProvider>
+      </QueryProvider>
     </SafeAreaProvider>
   );
 }
@@ -25,5 +28,5 @@ function Layout() {
         <Stack.Screen name="auth" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
-  )
+  );
 }
