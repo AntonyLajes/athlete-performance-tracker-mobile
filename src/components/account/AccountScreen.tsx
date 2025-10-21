@@ -4,6 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { userSchema, UserSchema, experienceLevels } from '../../schemas/user/user.schema';
 import { useCurrentUser, useUpdateUser } from '../../lib/hooks/useUser';
+import { useLogout } from '../../lib/hooks/useAuth';
 import { VStack } from '../../../components/ui/vstack';
 import { Box } from '../../../components/ui/box';
 import { Text } from '../../../components/ui/text';
@@ -29,6 +30,7 @@ const experienceLevelOptions = experienceLevels.map((level) => ({
 export const AccountScreen: React.FC = () => {
   const { data: user, isLoading } = useCurrentUser();
   const { mutate: updateUser, isPending } = useUpdateUser();
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const methods = useForm<UserSchema>({
@@ -76,6 +78,22 @@ export const AccountScreen: React.FC = () => {
       });
     }
     setIsModalOpen(false);
+  };
+
+  const handleLogout = () => {
+    Alert.alert('Logout', 'Are you sure you want to logout?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: () => {
+          logout();
+        },
+      },
+    ]);
   };
 
   const getExperienceColor = (level: string) => {
@@ -249,6 +267,13 @@ export const AccountScreen: React.FC = () => {
               </Box>
 
               <Button text="Edit Profile" onPress={handleEdit} />
+
+              <Button
+                text={isLoggingOut ? 'Logging out...' : 'Logout'}
+                onPress={handleLogout}
+                isDisabled={isLoggingOut}
+                variant="destructive"
+              />
             </VStack>
           </VStack>
         </ScrollView>
