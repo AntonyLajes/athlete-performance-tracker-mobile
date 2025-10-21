@@ -127,6 +127,236 @@ The app features a modern, intuitive interface with:
 2. **Environment Variables**: Configure API endpoints in your environment
 3. **Device/Simulator**: Use iOS Simulator or Android Emulator for testing
 
+## 🚀 Complete Local Installation Guide for Beginners
+
+### 📋 Prerequisites (What you need to install first)
+
+#### **1. Node.js (Required)**
+
+- **Visit:** https://nodejs.org/
+- **Download:** The **LTS version** (recommended)
+- **Install:** Follow the on-screen instructions
+- **Verify:** Open terminal and type `node --version`
+- **Should show:** Something like `v18.17.0` or higher
+
+#### **2. Git (Required)**
+
+- **Visit:** https://git-scm.com/
+- **Download:** Version for your operating system
+- **Install:** Follow the on-screen instructions
+- **Verify:** Open terminal and type `git --version`
+- **Should show:** Something like `git version 2.40.0` or higher
+
+#### **3. Expo CLI (Required)**
+
+- **Open terminal**
+- **Type:** `npm install -g @expo/cli`
+- **Wait:** For installation to complete
+- **Verify:** Type `expo --version`
+- **Should show:** Something like `@expo/cli 0.20.0` or higher
+
+### 📱 For Mobile Testing (Recommended)
+
+#### **Android:**
+
+- **Download:** "Expo Go" from Google Play Store
+- **Install:** The app on your phone
+
+#### **iOS:**
+
+- **Download:** "Expo Go" from App Store
+- **Install:** The app on your phone
+
+### 🛠️ Project Setup (Step by Step)
+
+#### **Step 1: Download the Project**
+
+```bash
+# 1. Open terminal
+# 2. Navigate to folder where you want to save the project
+cd ~/Desktop  # or any folder you prefer
+
+# 3. Clone the repository
+git clone https://github.com/YOUR_USERNAME/athlete-performance-tracker.git
+
+# 4. Enter the project folder
+cd athlete-performance-tracker
+```
+
+#### **Step 2: Install Dependencies**
+
+```bash
+# Install all necessary libraries
+npm install
+
+# Wait for installation to complete (may take a few minutes)
+# You'll see something like: "added 1234 packages"
+```
+
+#### **Step 3: Configure Environment Variables**
+
+```bash
+# Create .env file in project root
+touch .env
+
+# Edit the .env file (use any text editor)
+# Add this line to the file:
+EXPO_PUBLIC_API_URL=http://localhost:8000
+```
+
+#### **Step 4: Start the Project**
+
+```bash
+# Start the development server
+npm start
+
+# Wait for something like:
+# "Metro waiting on exp://192.168.1.100:8081"
+# "Scan the QR code above with Expo Go (Android) or the Camera app (iOS)"
+```
+
+### 📱 How to Test on Mobile
+
+#### **Method 1: QR Code (Easiest)**
+
+1. **Run:** `npm start`
+2. **You'll see:** A QR code in the terminal
+3. **Open:** Expo Go on your phone
+4. **Scan:** The QR code with your camera
+5. **Wait:** For the app to load automatically
+
+#### **Method 2: Direct Link**
+
+1. **Copy:** The link that appears in terminal (e.g., `exp://192.168.1.100:8081`)
+2. **Paste:** In Expo Go
+3. **Wait:** For the app to load
+
+### 🖥️ How to Test on Computer
+
+#### **Web (Browser):**
+
+```bash
+# Press 'w' in the terminal where the project is running
+# Or visit: http://localhost:8081
+```
+
+#### **iOS Simulator (Mac):**
+
+```bash
+# Press 'i' in the terminal
+# Requires Xcode to be installed
+```
+
+#### **Android Emulator:**
+
+```bash
+# Press 'a' in the terminal
+# Requires Android Studio to be installed
+```
+
+### 🔧 Useful Commands
+
+```bash
+# See all available commands
+npm start
+
+# Clear cache (if you have problems)
+npm start -- --clear
+
+# Stop the server
+Ctrl + C (in terminal)
+
+# See detailed logs
+npm start -- --verbose
+```
+
+### ❌ Common Problems and Solutions
+
+#### **Error: "Command not found"**
+
+- **Problem:** Node.js or Git not installed
+- **Solution:** Reinstall Node.js and Git
+- **Check:** `node --version` and `git --version`
+
+#### **Error: "Module not found"**
+
+- **Problem:** Dependencies not installed
+- **Solution:** Run `npm install` again
+- **Clean:** `rm -rf node_modules && npm install`
+
+#### **App doesn't load on phone**
+
+- **Problem:** Different networks
+- **Solution:** Make sure you're on the same WiFi network
+- **Test:** Access the link in your phone's browser
+
+#### **QR Code doesn't work**
+
+- **Problem:** Camera doesn't recognize it
+- **Solution:** Use the direct link in Expo Go
+- **Alternative:** Type the link manually
+
+#### **Error: "Port already in use"**
+
+- **Problem:** Port 8081 is occupied
+- **Solution:** `npx expo start --port 8082`
+- **Or:** Kill the process: `lsof -ti:8081 | xargs kill -9`
+
+### 📞 Need Help?
+
+1. **Check if everything is installed:**
+
+   ```bash
+   node --version    # Should show v18+
+   git --version     # Should show v2+
+   expo --version    # Should show @expo/cli
+   ```
+
+2. **Restart terminal** after installing Node.js
+
+3. **Run `npm install`** every time you download the project
+
+4. **Use `npm start -- --clear`** if you get any errors
+
+5. **Check connection:** Test if you can access the link in your browser
+
+### 🎯 Final Checklist
+
+- [ ] Node.js installed and working
+- [ ] Git installed and working
+- [ ] Expo CLI installed and working
+- [ ] Project downloaded and in correct folder
+- [ ] `npm install` executed successfully
+- [ ] `npm start` working without errors
+- [ ] Expo Go installed on phone
+- [ ] App loading on phone
+- [ ] Same WiFi network on computer and phone
+
+**If all items are checked, you're ready to go! 🚀**
+
+### 🆘 If Nothing Works
+
+1. **Restart everything:**
+
+   ```bash
+   # Stop the server (Ctrl + C)
+   # Close terminal
+   # Open a new terminal
+   # Run again
+   ```
+
+2. **Clean everything:**
+
+   ```bash
+   rm -rf node_modules
+   npm install
+   npm start -- --clear
+   ```
+
+3. **Check internet:** Make sure you have stable connection
+
+4. **Test on another device:** Use another phone or computer
+
 ## 📁 Project Structure
 
 ```
