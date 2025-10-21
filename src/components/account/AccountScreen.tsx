@@ -11,6 +11,15 @@ import { Button } from '../../../components/button';
 import TextInput from '../../../components/form/text-input';
 import Select from '../../../components/form/select';
 import { HStack } from '../../../components/ui/hstack';
+import {
+  Modal,
+  ModalBackdrop,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  ModalCloseButton,
+} from '../../../components/ui/modal';
 
 const experienceLevelOptions = experienceLevels.map((level) => ({
   label: level.charAt(0).toUpperCase() + level.slice(1),
@@ -20,7 +29,7 @@ const experienceLevelOptions = experienceLevels.map((level) => ({
 export const AccountScreen: React.FC = () => {
   const { data: user, isLoading } = useCurrentUser();
   const { mutate: updateUser, isPending } = useUpdateUser();
-  const [isEditing, setIsEditing] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const methods = useForm<UserSchema>({
     resolver: zodResolver(userSchema),
@@ -46,7 +55,7 @@ export const AccountScreen: React.FC = () => {
     updateUser(data, {
       onSuccess: () => {
         Alert.alert('Success', 'Profile updated successfully!');
-        setIsEditing(false);
+        setIsModalOpen(false);
       },
       onError: (error) => {
         Alert.alert('Error', error.detail || 'Failed to update profile');
@@ -55,7 +64,7 @@ export const AccountScreen: React.FC = () => {
   };
 
   const handleEdit = () => {
-    setIsEditing(true);
+    setIsModalOpen(true);
   };
 
   const handleCancel = () => {
@@ -66,7 +75,7 @@ export const AccountScreen: React.FC = () => {
         experience_level: user.experience_level,
       });
     }
-    setIsEditing(false);
+    setIsModalOpen(false);
   };
 
   const getExperienceColor = (level: string) => {
@@ -131,7 +140,7 @@ export const AccountScreen: React.FC = () => {
   }
 
   return (
-    <FormProvider {...methods}>
+    <>
       <Box className="flex-1 bg-gradient-to-br from-primary-50 to-background-50">
         <ScrollView
           className="flex-1"
@@ -174,141 +183,139 @@ export const AccountScreen: React.FC = () => {
             </VStack>
 
             {/* Profile Details */}
-            {!isEditing && (
-              <VStack className="gap-4">
-                <Box className="bg-white rounded-2xl p-6 shadow-sm">
+            <VStack className="gap-4">
+              <Box className="bg-white rounded-2xl p-6 shadow-sm">
+                <VStack>
+                  <Text className="text-lg font-semibold text-typography-900 mb-2">
+                    Profile Information
+                  </Text>
+
                   <VStack>
-                    <Text className="text-lg font-semibold text-typography-900 mb-2">
-                      Profile Information
-                    </Text>
-
-                    <VStack>
-                      <HStack className="justify-between items-center py-3">
-                        <VStack className="gap-1">
-                          <Text className="text-sm text-typography-600">Full Name</Text>
-                          <Text className="text-base font-medium text-typography-900">
-                            {user.name}
-                          </Text>
-                        </VStack>
-                        <Text className="text-lg">👤</Text>
-                      </HStack>
-
-                      <HStack className="justify-between items-center py-3">
-                        <VStack className="gap-1">
-                          <Text className="text-sm text-typography-600">Primary Sport</Text>
-                          <Text className="text-base font-medium text-typography-900 capitalize">
-                            {user.sport}
-                          </Text>
-                        </VStack>
-                        <Text className="text-lg">{getSportEmoji(user.sport)}</Text>
-                      </HStack>
-
-                      <HStack className="justify-between items-center py-3">
-                        <VStack className="gap-1">
-                          <Text className="text-sm text-typography-600">Experience Level</Text>
-                          <Text className="text-base font-medium text-typography-900 capitalize">
-                            {user.experience_level}
-                          </Text>
-                        </VStack>
-                        <Box
-                          className={`w-3 h-3 rounded-full ${
-                            user.experience_level === 'beginner'
-                              ? 'bg-success-400'
-                              : user.experience_level === 'intermediate'
-                                ? 'bg-warning-400'
-                                : user.experience_level === 'advanced'
-                                  ? 'bg-info-400'
-                                  : 'bg-primary-400'
-                          }`}
-                        />
-                      </HStack>
-
-                      <HStack className="justify-between items-center py-3">
-                        <VStack className="gap-1">
-                          <Text className="text-sm text-typography-600">Member Since</Text>
-                          <Text className="text-base font-medium text-typography-900">
-                            {new Date(user.created_at).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })}
-                          </Text>
-                        </VStack>
-                        <Text className="text-lg">📅</Text>
-                      </HStack>
-                    </VStack>
-                  </VStack>
-                </Box>
-
-                <Button
-                  text="Edit Profile"
-                  onPress={handleEdit}
-                  className="bg-primary-500 py-4 rounded-xl shadow-sm"
-                  size="lg"
-                />
-              </VStack>
-            )}
-
-            {/* Edit Form */}
-            {isEditing && (
-              <VStack className="gap-4">
-                <Box className="bg-white rounded-2xl p-6 shadow-sm">
-                  <VStack className="gap-4">
-                    <Text className="text-lg font-semibold text-typography-900 mb-2">
-                      Edit Profile
-                    </Text>
-
-                    <VStack className="gap-4">
-                      <VStack className="gap-2">
-                        <Text className="text-sm text-typography-600 font-medium">Email</Text>
-                        <Box className="bg-background-50 rounded-lg px-3 py-2 border border-border-200">
-                          <Text className="text-base text-typography-900">{user.email}</Text>
-                        </Box>
-                        <Text className="text-xs text-typography-500">Email cannot be changed</Text>
+                    <HStack className="justify-between items-center py-3">
+                      <VStack className="gap-1">
+                        <Text className="text-sm text-typography-600">Full Name</Text>
+                        <Text className="text-base font-medium text-typography-900">
+                          {user.name}
+                        </Text>
                       </VStack>
+                      <Text className="text-lg">👤</Text>
+                    </HStack>
 
-                      <TextInput
-                        name="name"
-                        label="Full Name *"
-                        placeholder="Enter your full name"
-                      />
+                    <HStack className="justify-between items-center py-3">
+                      <VStack className="gap-1">
+                        <Text className="text-sm text-typography-600">Primary Sport</Text>
+                        <Text className="text-base font-medium text-typography-900 capitalize">
+                          {user.sport}
+                        </Text>
+                      </VStack>
+                      <Text className="text-lg">{getSportEmoji(user.sport)}</Text>
+                    </HStack>
 
-                      <TextInput
-                        name="sport"
-                        label="Primary Sport *"
-                        placeholder="Enter your primary sport"
+                    <HStack className="justify-between items-center py-3">
+                      <VStack className="gap-1">
+                        <Text className="text-sm text-typography-600">Experience Level</Text>
+                        <Text className="text-base font-medium text-typography-900 capitalize">
+                          {user.experience_level}
+                        </Text>
+                      </VStack>
+                      <Box
+                        className={`w-3 h-3 rounded-full ${
+                          user.experience_level === 'beginner'
+                            ? 'bg-success-400'
+                            : user.experience_level === 'intermediate'
+                              ? 'bg-warning-400'
+                              : user.experience_level === 'advanced'
+                                ? 'bg-info-400'
+                                : 'bg-primary-400'
+                        }`}
                       />
+                    </HStack>
 
-                      <Select
-                        name="experience_level"
-                        label="Experience Level *"
-                        options={experienceLevelOptions}
-                        placeholder="Select your experience level"
-                      />
-                    </VStack>
+                    <HStack className="justify-between items-center py-3">
+                      <VStack className="gap-1">
+                        <Text className="text-sm text-typography-600">Member Since</Text>
+                        <Text className="text-base font-medium text-typography-900">
+                          {new Date(user.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })}
+                        </Text>
+                      </VStack>
+                      <Text className="text-lg">📅</Text>
+                    </HStack>
                   </VStack>
-                </Box>
+                </VStack>
+              </Box>
 
-                <HStack className="gap-3">
-                  <Button
-                    text="Cancel"
-                    onPress={handleCancel}
-                    className="flex-1 bg-typography-300 py-4 rounded-xl"
-                    size="lg"
-                  />
-                  <Button
-                    text={isPending ? 'Saving...' : 'Save Changes'}
-                    onPress={methods.handleSubmit(onSubmit)}
-                    isDisabled={isPending}
-                    className="flex-1 bg-primary-500 py-4 rounded-xl shadow-sm"
-                    size="lg"
-                  />
-                </HStack>
-              </VStack>
-            )}
+              <Button text="Edit Profile" onPress={handleEdit} />
+            </VStack>
           </VStack>
         </ScrollView>
       </Box>
-    </FormProvider>
+
+      {/* Edit Profile Modal */}
+      <Modal isOpen={isModalOpen} onClose={handleCancel} size="md">
+        <ModalBackdrop />
+        <ModalContent>
+          <FormProvider {...methods}>
+            <ModalHeader>
+              <VStack className="gap-1">
+                <Text className="text-lg font-semibold text-typography-900">Edit Profile</Text>
+                <Text className="text-sm text-typography-600">Update your profile information</Text>
+              </VStack>
+              <ModalCloseButton>
+                <Text className="text-lg">✕</Text>
+              </ModalCloseButton>
+            </ModalHeader>
+
+            <ModalBody>
+              <VStack className="gap-4">
+                <VStack className="gap-2">
+                  <Text className="text-sm text-typography-600 font-medium">Email</Text>
+                  <Box className="bg-background-50 rounded-lg px-3 py-2 border border-border-200">
+                    <Text className="text-base text-typography-900">{user?.email}</Text>
+                  </Box>
+                  <Text className="text-xs text-typography-500">Email cannot be changed</Text>
+                </VStack>
+
+                <TextInput name="name" label="Full Name *" placeholder="Enter your full name" />
+
+                <TextInput
+                  name="sport"
+                  label="Primary Sport *"
+                  placeholder="Enter your primary sport"
+                />
+
+                <Select
+                  name="experience_level"
+                  label="Experience Level *"
+                  options={experienceLevelOptions}
+                  placeholder="Select your experience level"
+                />
+              </VStack>
+            </ModalBody>
+
+            <ModalFooter>
+              <HStack className="gap-3">
+                <Button
+                  text="Cancel"
+                  onPress={handleCancel}
+                  className="flex-1 bg-typography-300 py-3 rounded-xl"
+                  size="md"
+                />
+                <Button
+                  text={isPending ? 'Saving...' : 'Save Changes'}
+                  onPress={methods.handleSubmit(onSubmit)}
+                  isDisabled={isPending}
+                  className="flex-1 bg-primary-500 py-3 rounded-xl shadow-sm"
+                  size="md"
+                />
+              </HStack>
+            </ModalFooter>
+          </FormProvider>
+        </ModalContent>
+      </Modal>
+    </>
   );
 };
