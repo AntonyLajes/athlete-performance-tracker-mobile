@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { ChartBarIcon, DumbbellIcon, HomeIcon, UserIcon } from 'lucide-react-native';
+import { DumbbellIcon, HomeIcon, UserIcon, TrendingUpIcon } from 'lucide-react-native';
 
 export default function Layout() {
   return (
@@ -16,6 +16,13 @@ export default function Layout() {
         options={{
           title: 'Workouts',
           tabBarIcon: ({ color, size }) => <DumbbellIcon color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="insights"
+        options={{
+          title: 'Insights',
+          tabBarIcon: ({ color, size }) => <TrendingUpIcon color={color} size={size} />,
         }}
       />
       <Tabs.Screen
