@@ -1,10 +1,5 @@
-import { Text } from '@/components/ui/text';
-import { VStack } from '@/components/ui/vstack';
+import { AccountScreen } from '../../components/account/AccountScreen';
 
 export default function Account() {
-  return (
-    <VStack className="flex-1">
-      <Text>Account</Text>
-    </VStack>
-  );
+  return <AccountScreen />;
 }

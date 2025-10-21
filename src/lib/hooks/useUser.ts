@@ -1,16 +1,22 @@
-import { useAuth } from './useAuth';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { userService } from '../api/services/user.service';
+import { UserResponseSchema, UserSchema } from '../../schemas/user/user.schema';
+import { ApiError } from '@/src/contracts/entities/api-error.entity';
 
-// Hook para acessar dados do usuário atual
-export const useUser = () => {
-  const { user, isLogged, isLoading } = useAuth();
+export const useCurrentUser = () => {
+  return useQuery<UserResponseSchema, ApiError>({
+    queryKey: ['currentUser'],
+    queryFn: userService.getCurrentUser,
+  });
+};
 
-  return {
-    user,
-    isLogged,
-    isLoading,
-    // Helper methods
-    isUserLoaded: !!user,
-    userName: user?.name || '',
-    userEmail: user?.email || '',
-  };
+export const useUpdateUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<UserResponseSchema, ApiError, UserSchema>({
+    mutationFn: userService.updateCurrentUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+    },
+  });
 };
