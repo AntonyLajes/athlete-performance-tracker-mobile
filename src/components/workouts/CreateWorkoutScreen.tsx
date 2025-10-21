@@ -1,10 +1,23 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TextInput, TouchableOpacity, Alert, Modal } from 'react-native';
+import { Alert, TouchableOpacity, TextInput as RNTextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCreateWorkout } from '../../lib/hooks/useWorkout';
 import { CreateWorkoutRequest } from '../../lib/api/services/workout.service';
-import { Select } from '../../../components/select';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { FormProvider, useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  createWorkoutSchema,
+  CreateWorkoutSchema,
+} from '@/src/schemas/workout/create-workout.schema';
+import TextInput from '../../../components/form/text-input';
+import Select from '../../../components/form/select';
+import { VStack } from '../../../components/ui/vstack';
+import { Box } from '../../../components/ui/box';
+import { Text } from '../../../components/ui/text';
+import { ScrollView } from 'react-native';
+import { HStack } from '../../../components/ui/hstack';
+import { Button } from '../../../components/button';
 
 const SPORTS = [
   { label: '🏃‍♂️ Running', value: 'running' },
@@ -43,12 +56,28 @@ export const CreateWorkoutScreen: React.FC = () => {
   const router = useRouter();
   const { mutate: createWorkout, isPending } = useCreateWorkout();
 
-  const [formData, setFormData] = useState<CreateWorkoutRequest>({
-    sport: '',
-    date: new Date().toISOString().split('T')[0],
-    duration: 0,
-    notes: '',
-    metrics: [],
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const methods = useForm<CreateWorkoutSchema>({
+    resolver: zodResolver(createWorkoutSchema),
+    defaultValues: {
+      sport: '',
+      date: (() => {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      })(),
+      duration: 0,
+      notes: '',
+      metrics: [],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: methods.control,
+    name: 'metrics',
   });
 
   const [newMetric, setNewMetric] = useState({
@@ -57,51 +86,38 @@ export const CreateWorkoutScreen: React.FC = () => {
     unit: '',
   });
 
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
-
-  const handleInputChange = (field: keyof CreateWorkoutRequest, value: string | number) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
   const handleDateChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
-    setShowDatePicker(false); // Sempre fecha o picker
     if (selectedDate) {
       setSelectedDate(selectedDate);
-      setFormData((prev) => ({ ...prev, date: selectedDate.toISOString().split('T')[0] }));
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const dateString = `${year}-${month}-${day}`;
+      methods.setValue('date', dateString);
     }
   };
 
   const addMetric = () => {
     if (newMetric.metric_type && newMetric.value && newMetric.unit) {
-      setFormData((prev) => ({
-        ...prev,
-        metrics: [
-          ...prev.metrics,
-          {
-            ...newMetric,
-            value: isNaN(Number(newMetric.value)) ? newMetric.value : Number(newMetric.value),
-          },
-        ],
-      }));
+      append({
+        metric_type: newMetric.metric_type,
+        value: isNaN(Number(newMetric.value)) ? newMetric.value : Number(newMetric.value),
+        unit: newMetric.unit,
+      });
       setNewMetric({ metric_type: '', value: '', unit: '' });
     }
   };
 
-  const removeMetric = (index: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      metrics: prev.metrics.filter((_, i) => i !== index),
-    }));
-  };
+  const onSubmit = (data: CreateWorkoutSchema) => {
+    const workoutData: CreateWorkoutRequest = {
+      sport: data.sport,
+      date: data.date,
+      duration: data.duration,
+      notes: data.notes || '',
+      metrics: data.metrics,
+    };
 
-  const handleSubmit = () => {
-    if (!formData.sport || !formData.duration) {
-      Alert.alert('Error', 'Please fill in all required fields');
-      return;
-    }
-
-    createWorkout(formData, {
+    createWorkout(workoutData, {
       onSuccess: () => {
         Alert.alert('Success', 'Workout created successfully!', [
           {
@@ -117,399 +133,173 @@ export const CreateWorkoutScreen: React.FC = () => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#f9fafb' }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Sport Selection */}
-        <View
-          style={{
-            backgroundColor: 'white',
-            borderRadius: 16,
-            padding: 20,
-            marginBottom: 16,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.06,
-            shadowRadius: 8,
-            elevation: 3,
-          }}
+    <FormProvider {...methods}>
+      <Box className="flex-1 bg-background-50">
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={{ fontSize: 18, fontWeight: '600', color: '#1f2937', marginBottom: 16 }}>
-            🏃‍♂️ Sport *
-          </Text>
-          <Select
-            options={SPORTS}
-            placeholder="Select a sport"
-            value={formData.sport}
-            onValueChange={(value) => handleInputChange('sport', value)}
-          />
-        </View>
+          {/* Sport Selection */}
+          <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-typography-900 mb-4">🏃‍♂️ Sport *</Text>
+            <Select name="sport" options={SPORTS} placeholder="Select a sport" />
+          </Box>
+          {/* Date and Duration */}
+          <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-typography-900 mb-4">📅 Details *</Text>
 
-        {/* Date and Duration */}
-        <View
-          style={{
-            backgroundColor: 'white',
-            borderRadius: 16,
-            padding: 20,
-            marginBottom: 16,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.06,
-            shadowRadius: 8,
-            elevation: 3,
-          }}
-        >
-          <Text style={{ fontSize: 18, fontWeight: '600', color: '#1f2937', marginBottom: 16 }}>
-            📅 Details *
-          </Text>
+            <VStack className="gap-4">
+              <VStack className="gap-2">
+                <Text className="text-sm text-typography-600 font-medium">Date</Text>
+                <Box className="bg-background-50 rounded-xl py-3">
+                  <DateTimePicker
+                    value={selectedDate}
+                    mode="date"
+                    display="default"
+                    onChange={handleDateChange}
+                    maximumDate={new Date()}
+                  />
+                </Box>
+              </VStack>
 
-          <View style={{ marginBottom: 16 }}>
-            <Text style={{ fontSize: 14, color: '#6b7280', marginBottom: 8, fontWeight: '500' }}>
-              Date
-            </Text>
-            <TouchableOpacity
-              onPress={() => setShowDatePicker(true)}
-              style={{
-                backgroundColor: '#f8fafc',
-                borderRadius: 12,
-                paddingHorizontal: 16,
-                paddingVertical: 12,
-                borderWidth: 1,
-                borderColor: '#e2e8f0',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={{ fontSize: 16, color: '#374151' }}>
-                {new Date(formData.date).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </Text>
-              <Text style={{ fontSize: 16, color: '#6b7280' }}>📅</Text>
-            </TouchableOpacity>
-          </View>
+              <VStack className="gap-2">
+                <TextInput
+                  name="duration"
+                  label="Duration (minutes) *"
+                  placeholder="60"
+                  keyboardType="numeric"
+                  parseAsNumber={true}
+                />
+              </VStack>
+            </VStack>
+          </Box>
+          {/* Notes */}
+          <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-typography-900 mb-4">📝 Notes</Text>
+            <TextInput name="notes" placeholder="Add notes about your workout..." />
+          </Box>
+          {/* Metrics */}
+          <Box className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+            <Text className="text-lg font-semibold text-typography-900 mb-4">📊 Metrics</Text>
 
-          <View>
-            <Text style={{ fontSize: 14, color: '#6b7280', marginBottom: 8, fontWeight: '500' }}>
-              Duration (minutes) *
-            </Text>
-            <TextInput
-              style={{
-                backgroundColor: '#f8fafc',
-                borderRadius: 12,
-                paddingHorizontal: 16,
-                paddingVertical: 12,
-                fontSize: 16,
-                borderWidth: 1,
-                borderColor: '#e2e8f0',
-              }}
-              value={formData.duration.toString()}
-              onChangeText={(value) => handleInputChange('duration', parseInt(value) || 0)}
-              placeholder="60"
-              keyboardType="numeric"
-            />
-          </View>
-        </View>
+            <VStack className="gap-4">
+              <Text className="text-sm text-typography-600 font-medium">Add Metric</Text>
 
-        {/* Notes */}
-        <View
-          style={{
-            backgroundColor: 'white',
-            borderRadius: 16,
-            padding: 20,
-            marginBottom: 16,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.06,
-            shadowRadius: 8,
-            elevation: 3,
-          }}
-        >
-          <Text style={{ fontSize: 18, fontWeight: '600', color: '#1f2937', marginBottom: 16 }}>
-            📝 Notes
-          </Text>
-          <TextInput
-            style={{
-              backgroundColor: '#f8fafc',
-              borderRadius: 12,
-              paddingHorizontal: 16,
-              paddingVertical: 12,
-              fontSize: 16,
-              borderWidth: 1,
-              borderColor: '#e2e8f0',
-              minHeight: 80,
-              textAlignVertical: 'top',
-            }}
-            value={formData.notes}
-            onChangeText={(value) => handleInputChange('notes', value)}
-            placeholder="Add notes about your workout..."
-            multiline
-            numberOfLines={3}
-          />
-        </View>
-
-        {/* Metrics */}
-        <View
-          style={{
-            backgroundColor: 'white',
-            borderRadius: 16,
-            padding: 20,
-            marginBottom: 16,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.06,
-            shadowRadius: 8,
-            elevation: 3,
-          }}
-        >
-          <Text style={{ fontSize: 18, fontWeight: '600', color: '#1f2937', marginBottom: 16 }}>
-            📊 Metrics
-          </Text>
-
-          {/* Add New Metric */}
-          <View style={{ marginBottom: 16 }}>
-            <Text style={{ fontSize: 14, color: '#6b7280', marginBottom: 8, fontWeight: '500' }}>
-              Add Metric
-            </Text>
-
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 12, color: '#6b7280', marginBottom: 4, fontWeight: '500' }}
-                >
-                  Type
-                </Text>
+              {/* Type Selection */}
+              <VStack className="gap-2">
+                <Text className="text-xs text-typography-600 font-medium">Type</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <HStack className="gap-2">
                     {METRIC_TYPES.map((type) => (
                       <TouchableOpacity
                         key={type}
                         onPress={() =>
                           setNewMetric((prev) => ({ ...prev, metric_type: type, unit: '' }))
                         }
-                        style={{
-                          backgroundColor: newMetric.metric_type === type ? '#3b82f6' : '#f3f4f6',
-                          paddingHorizontal: 12,
-                          paddingVertical: 8,
-                          borderRadius: 8,
-                        }}
+                        className={`px-3 py-2 rounded-lg ${
+                          newMetric.metric_type === type ? 'bg-primary-500' : 'bg-background-100'
+                        }`}
                       >
                         <Text
-                          style={{
-                            color: newMetric.metric_type === type ? 'white' : '#6b7280',
-                            fontSize: 12,
-                            fontWeight: '500',
-                          }}
+                          className={`text-xs font-medium ${
+                            newMetric.metric_type === type ? 'text-white' : 'text-typography-600'
+                          }`}
                         >
                           {type}
                         </Text>
                       </TouchableOpacity>
                     ))}
-                  </View>
+                  </HStack>
                 </ScrollView>
-              </View>
-            </View>
+              </VStack>
 
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 12, color: '#6b7280', marginBottom: 4, fontWeight: '500' }}
-                >
-                  Value
-                </Text>
-                <TextInput
-                  style={{
-                    backgroundColor: '#f8fafc',
-                    borderRadius: 8,
-                    paddingHorizontal: 12,
-                    paddingVertical: 8,
-                    fontSize: 14,
-                    borderWidth: 1,
-                    borderColor: '#e2e8f0',
-                  }}
-                  value={newMetric.value}
-                  onChangeText={(value) => setNewMetric((prev) => ({ ...prev, value }))}
-                  placeholder="3.5"
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontSize: 12, color: '#6b7280', marginBottom: 4, fontWeight: '500' }}
-                >
-                  Unit
-                </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
-                    {newMetric.metric_type &&
-                      UNITS[newMetric.metric_type as keyof typeof UNITS]?.map((unit) => (
-                        <TouchableOpacity
-                          key={unit}
-                          onPress={() => setNewMetric((prev) => ({ ...prev, unit }))}
-                          style={{
-                            backgroundColor: newMetric.unit === unit ? '#3b82f6' : '#f3f4f6',
-                            paddingHorizontal: 12,
-                            paddingVertical: 8,
-                            borderRadius: 8,
-                          }}
-                        >
-                          <Text
-                            style={{
-                              color: newMetric.unit === unit ? 'white' : '#6b7280',
-                              fontSize: 12,
-                              fontWeight: '500',
-                            }}
+              {/* Value and Unit */}
+              <HStack className="gap-2">
+                <VStack className="flex-1 gap-2">
+                  <Text className="text-xs text-typography-600 font-medium">Value</Text>
+                  <Box className="bg-background-50 rounded-lg px-3 py-2 border border-border-200">
+                    <RNTextInput
+                      value={newMetric.value}
+                      onChangeText={(value: string) => setNewMetric((prev) => ({ ...prev, value }))}
+                      placeholder="3.5"
+                      className="text-sm text-typography-700"
+                      keyboardType="numeric"
+                    />
+                  </Box>
+                </VStack>
+                <VStack className="flex-1 gap-2">
+                  <Text className="text-xs text-typography-600 font-medium">Unit</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                    <HStack className="gap-2">
+                      {newMetric.metric_type &&
+                        UNITS[newMetric.metric_type as keyof typeof UNITS]?.map((unit) => (
+                          <TouchableOpacity
+                            key={unit}
+                            onPress={() => setNewMetric((prev) => ({ ...prev, unit }))}
+                            className={`px-3 py-2 rounded-lg ${
+                              newMetric.unit === unit ? 'bg-primary-500' : 'bg-background-100'
+                            }`}
                           >
-                            {unit}
-                          </Text>
+                            <Text
+                              className={`text-xs font-medium ${
+                                newMetric.unit === unit ? 'text-white' : 'text-typography-600'
+                              }`}
+                            >
+                              {unit}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                    </HStack>
+                  </ScrollView>
+                </VStack>
+              </HStack>
+
+              <TouchableOpacity
+                onPress={addMetric}
+                className="bg-success-500 px-4 py-3 rounded-lg items-center"
+              >
+                <Text className="text-white font-semibold">Add Metric</Text>
+              </TouchableOpacity>
+
+              {/* Added Metrics */}
+              {fields.length > 0 && (
+                <VStack className="gap-2">
+                  <Text className="text-sm text-typography-600 font-medium">Added Metrics</Text>
+                  <VStack className="gap-2">
+                    {fields.map((field, index) => (
+                      <Box
+                        key={field.id}
+                        className="bg-background-50 p-3 rounded-lg flex-row justify-between items-center"
+                      >
+                        <Text className="text-sm text-typography-700">
+                          {field.metric_type}: {field.value} {field.unit}
+                        </Text>
+                        <TouchableOpacity
+                          onPress={() => remove(index)}
+                          className="bg-error-500 px-3 py-1 rounded"
+                        >
+                          <Text className="text-white text-xs">Remove</Text>
                         </TouchableOpacity>
-                      ))}
-                  </View>
-                </ScrollView>
-              </View>
-            </View>
-
-            <TouchableOpacity
-              onPress={addMetric}
-              style={{
-                backgroundColor: '#10b981',
-                paddingHorizontal: 16,
-                paddingVertical: 10,
-                borderRadius: 8,
-                alignItems: 'center',
-              }}
-            >
-              <Text style={{ color: 'white', fontWeight: '600' }}>Add Metric</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Added Metrics */}
-          {formData.metrics.length > 0 && (
-            <View>
-              <Text style={{ fontSize: 14, color: '#6b7280', marginBottom: 8, fontWeight: '500' }}>
-                Added Metrics
-              </Text>
-              <View style={{ gap: 8 }}>
-                {formData.metrics.map((metric, index) => (
-                  <View
-                    key={index}
-                    style={{
-                      backgroundColor: '#f8fafc',
-                      padding: 12,
-                      borderRadius: 8,
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text style={{ fontSize: 14, color: '#374151' }}>
-                      {metric.metric_type}: {metric.value} {metric.unit}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => removeMetric(index)}
-                      style={{
-                        backgroundColor: '#ef4444',
-                        paddingHorizontal: 8,
-                        paddingVertical: 4,
-                        borderRadius: 6,
-                      }}
-                    >
-                      <Text style={{ color: 'white', fontSize: 12 }}>Remove</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-        </View>
-
-        {/* Submit Button */}
-        <TouchableOpacity
-          onPress={handleSubmit}
-          disabled={isPending}
-          style={{
-            backgroundColor: isPending ? '#9ca3af' : '#3b82f6',
-            paddingVertical: 16,
-            borderRadius: 12,
-            alignItems: 'center',
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 4,
-            elevation: 2,
-          }}
-        >
-          <Text style={{ color: 'white', fontSize: 18, fontWeight: '600' }}>
-            {isPending ? 'Creating...' : 'Create Workout'}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-
-      {/* Date Picker Modal */}
-      <Modal
-        visible={showDatePicker}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setShowDatePicker(false)}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: 'white',
-              borderRadius: 16,
-              padding: 24,
-              width: '90%',
-              maxWidth: 400,
-              alignItems: 'center',
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: '600',
-                color: '#1f2937',
-                marginBottom: 20,
-                textAlign: 'center',
-              }}
-            >
-              Select Date
-            </Text>
-
-            <DateTimePicker
-              value={selectedDate}
-              mode="date"
-              display="default"
-              onChange={handleDateChange}
-              maximumDate={new Date()}
-              style={{ marginBottom: 20 }}
-            />
-
-            <TouchableOpacity
-              onPress={() => setShowDatePicker(false)}
-              style={{
-                backgroundColor: '#6b7280',
-                paddingHorizontal: 24,
-                paddingVertical: 12,
-                borderRadius: 8,
-              }}
-            >
-              <Text style={{ color: 'white', fontSize: 16, fontWeight: '600' }}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </View>
+                      </Box>
+                    ))}
+                  </VStack>
+                </VStack>
+              )}
+            </VStack>
+          </Box>
+          {/* Submit Button */}
+          <Button
+            onPress={methods.handleSubmit(onSubmit)}
+            isDisabled={isPending}
+            className={`py-3 rounded-xl shadow-sm ${
+              isPending ? 'bg-typography-400' : 'bg-primary-500'
+            }`}
+            text={isPending ? 'Creating...' : 'Create Workout'}
+            size="lg"
+          />
+        </ScrollView>
+      </Box>
+    </FormProvider>
   );
 };
