@@ -7,6 +7,10 @@ export const userService = {
     return api.post<LoginUserResponse>('/auth/login', data);
   },
 
+  registerUser: async (data: UserSchema): Promise<UserResponseSchema> => {
+    return api.post<UserResponseSchema>('/auth/register', data);
+  },
+
   getCurrentUser: async (): Promise<UserResponseSchema> => {
     return api.get<UserResponseSchema>('/users/me');
   },

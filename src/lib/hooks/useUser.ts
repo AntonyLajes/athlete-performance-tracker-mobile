@@ -20,3 +20,14 @@ export const useUpdateUser = () => {
     },
   });
 };
+
+export const useRegisterUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<UserResponseSchema, ApiError, UserSchema>({
+    mutationFn: userService.registerUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+    },
+  });
+};
